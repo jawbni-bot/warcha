@@ -18,6 +18,7 @@
         .bubble{background:#eef3fa;border-radius:10px;padding:0.7rem 0.9rem;font-size:0.95rem;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;}
         .msg.me .bubble{background:#4a90e2;color:#fff;}
         .msg.err .bubble{background:#fdecea;color:#a1281f;}
+        .bubble code{background:#e6ecf5;border-radius:3px;padding:0 3px;font-family:monospace;direction:ltr;display:inline-block;}
         .typing .bubble{color:#888;font-size:0.9rem;}
         .input-row{display:-webkit-box;display:flex;border-top:1px solid #eee;padding-top:0.8rem;margin-top:0.4rem;}
         .input-row textarea{-webkit-box-flex:1;flex:1;border:1px solid #ddd;border-radius:6px;padding:0.6rem;font-size:0.95rem;font-family:inherit;resize:none;height:2.6rem;box-sizing:border-box;}
@@ -69,12 +70,21 @@
                 .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
 
+        function fmt(s) {
+            var out = esc(s);
+            out = out.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+            out = out.replace(/^#{1,6}\s*/gm, "");
+            out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+            return out;
+        }
+
         function addMsg(who, text, cls) {
             var box = $("messages");
             var d = document.createElement("div");
             d.className = "msg " + (cls || "");
             var h = who ? '<div class="who">' + esc(who) + "</div>" : "";
-            d.innerHTML = h + '<div class="bubble">' + esc(text) + "</div>";
+            var body = (cls === "me" || cls === "err") ? esc(text) : fmt(text);
+            d.innerHTML = h + '<div class="bubble">' + body + "</div>";
             box.appendChild(d);
             box.scrollTop = box.scrollHeight;
             return d;
