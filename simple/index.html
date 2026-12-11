@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ذكاء اصطناعي بالدارجة</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body{font-family:"Arial",sans-serif;background:#f5f5f5;color:#222;margin:0;padding:0;}
+        .hero{background:#fff;padding:2rem;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+        .hero h1{font-size:2rem;margin:0 0 1rem;}
+        .hero p{color:#666;margin:0 0 1.2rem;font-size:0.95rem;line-height:1.6;}
+        .hero button{background:#4a90e2;color:#fff;border:none;padding:0.8rem 1.5rem;font-size:1rem;border-radius:4px;cursor:pointer;}
+        .hero button:active{background:#3a7bc8;}
+        .chat-box{max-width:800px;margin:2rem auto;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);padding:1rem;box-sizing:border-box;}
+        #messages{min-height:180px;max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0.2rem 0;}
+        .msg{margin:0 0 0.9rem;}
+        .who{font-size:0.78rem;color:#888;margin:0 0 0.25rem;}
+        .bubble{background:#eef3fa;border-radius:10px;padding:0.7rem 0.9rem;font-size:0.95rem;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;}
+        .msg.me .bubble{background:#4a90e2;color:#fff;}
+        .msg.err .bubble{background:#fdecea;color:#a1281f;}
+        .typing .bubble{color:#888;font-size:0.9rem;}
+        .input-row{display:-webkit-box;display:flex;border-top:1px solid #eee;padding-top:0.8rem;margin-top:0.4rem;}
+        .input-row textarea{-webkit-box-flex:1;flex:1;border:1px solid #ddd;border-radius:6px;padding:0.6rem;font-size:0.95rem;font-family:inherit;resize:none;height:2.6rem;box-sizing:border-box;}
+        .input-row button{background:#4a90e2;color:#fff;border:none;padding:0 1.1rem;font-size:0.95rem;border-radius:6px;margin-right:0.5rem;cursor:pointer;}
+        .input-row button[disabled]{background:#9bbfe6;cursor:default;}
+        .note{max-width:800px;margin:0 auto 2rem;padding:0 1rem;color:#777;font-size:0.8rem;line-height:1.7;text-align:center;}
+        .note a{color:#4a90e2;text-decoration:none;}
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>ذكاء اصطناعي بالدارجة</h1>
+        <p>كتب طلبك بالدارجة، وهو كيجاوبك بالدارجة. بسيط، خفيف، وكيخدم على التيليفون.</p>
+        <button id="startBtn" type="button">ابدا المحادثة</button>
+    </div>
+
+    <div class="chat-box">
+        <div id="messages"></div>
+        <div class="input-row">
+            <textarea id="input" placeholder="كتب هنا شنو بغيتي..."></textarea>
+            <button id="sendBtn" type="button">صيفط</button>
+        </div>
+    </div>
+
+    <div class="note">
+        اللي كتكتبو كيتصيفط للمزود اللي كيخدم الخدمة (Groq أولاً، وGemini كخط تاني) باش يجاوبك.
+        الصفحة ما كتخزن والو عندها، والمحادثة كتمشي معاك حتى تسدّ الصفحة.
+        <br><a href="https://jawbni-bot.github.io/warcha/">← ورشة المساعدين الكاملة</a>
+    </div>
+
+    <script>
+    (function () {
+        "use strict";
+
+        var PROXY = "https://company-proxy.onrender.com";
+        var MODEL = "gemini-3.5-flash";
+        var SYS = "نتا مساعد مغربي كتهضر بالدارجة المغربية. جاوب دايماً بالدارجة من أول كلمة، بلا فرنسية وبلا فصحى وبلا إنجليزية (إلا كان المصطلح تقني وما عندو ترجمة). " +
+                  "جاوب باختصار وبشكل واضح، على قد السؤال. إلا سولك على شي حاجة ما عرفتهاش، قولها بصراحة. " +
+                  "ما تقولش بلي نتا موديل ولا برنامج، غير جاوب بحال شي مساعد مغربي عادي.";
+
+        var history = [];
+        var busy = false;
+
+        function $(id) { return document.getElementById(id); }
+
+        function esc(s) {
+            return String(s == null ? "" : s)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function addMsg(who, text, cls) {
+            var box = $("messages");
+            var d = document.createElement("div");
+            d.className = "msg " + (cls || "");
+            var h = who ? '<div class="who">' + esc(who) + "</div>" : "";
+            d.innerHTML = h + '<div class="bubble">' + esc(text) + "</div>";
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+            return d;
+        }
+
+        function setBusy(v) {
+            busy = v;
+            var b = $("sendBtn");
+            if (v) { b.disabled = true; b.innerHTML = "..."; }
+            else { b.disabled = false; b.innerHTML = "صيفط"; }
+        }
+
+        function send() {
+            if (busy) return;
+            var t = $("input").value;
+            t = t ? t.replace(/^\s+|\s+$/g, "") : "";
+            if (!t) return;
+
+            $("input").value = "";
+            addMsg("نتا", t, "me");
+
+            history.push({ role: "user", text: t });
+
+            var typing = addMsg("المساعد", "كيفكر...", "typing");
+            setBusy(true);
+
+            var contents = [];
+            var i;
+            for (i = 0; i < history.length; i++) {
+                contents.push({
+                    role: history[i].role === "model" ? "model" : "user",
+                    parts: [{ text: history[i].text }]
+                });
+            }
+
+            var body = JSON.stringify({
+                systemInstruction: { parts: [{ text: SYS }] },
+                contents: contents,
+                generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
+            });
+
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", PROXY + "/gen?model=" + encodeURIComponent(MODEL), true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.timeout = 75000;
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+                setBusy(false);
+
+                var text = "";
+                if (xhr.status === 200) {
+                    try {
+                        var j = JSON.parse(xhr.responseText);
+                        var c = j.candidates && j.candidates[0];
+                        var parts = (c && c.content && c.content.parts) || [];
+                        var k;
+                        for (k = 0; k < parts.length; k++) {
+                            if (parts[k] && parts[k].text) text += parts[k].text;
+                        }
+                    } catch (e) { text = ""; }
+                }
+
+                text = text ? text.replace(/^\s+|\s+$/g, "") : "";
+
+                if (text) {
+                    addMsg("المساعد", text, "");
+                    history.push({ role: "model", text: text });
+                } else {
+                    var msg;
+                    if (xhr.status === 429) msg = "بزاف من الطلبات دابا. تسنّى شي دقيقة وعاود صيفط.";
+                    else if (xhr.status === 0) msg = "ما وصلناش للمزود. تحقّق من الإنترنت وعاود صيفط.";
+                    else if (xhr.status === 503) msg = "المزود مشغول دابا. عاود صيفط من بعد شوية.";
+                    else msg = "وقع مشكل (كود " + xhr.status + "). عاود صيفط.";
+                    addMsg("", msg, "err");
+                    history.pop();
+                }
+            };
+
+            xhr.ontimeout = function () {
+                if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+                setBusy(false);
+                addMsg("", "خدا وقت بزاف بلا جواب. عاود صيفط.", "err");
+                history.pop();
+            };
+
+            try { xhr.send(body); }
+            catch (e) {
+                if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+                setBusy(false);
+                addMsg("", "ما قدرناش نصيفطو الطلب.", "err");
+                history.pop();
+            }
+        }
+
+        $("sendBtn").onclick = send;
+
+        $("input").onkeydown = function (e) {
+            var ev = e || window.event;
+            if (ev.keyCode === 13 && !ev.shiftKey) {
+                if (ev.preventDefault) ev.preventDefault();
+                send();
+                return false;
+            }
+        };
+
+        $("startBtn").onclick = function () {
+            try { $("input").focus(); } catch (e) {}
+            try { $("input").scrollIntoView(); } catch (e2) {}
+        };
+
+        addMsg("المساعد", "سلام! كتب ليا شنو بغيتي، وأنا كنجاوبك بالدارجة.", "");
+    })();
+    </script>
+</body>
+</html>
