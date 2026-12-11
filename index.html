@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورشة المساعدين</title>
+<meta name="description" content="ورشة المساعدين: فريق كيكتب، كيصمم، وكيراجع المحتوى، الصور، والفيديو — كامل على طلبك.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#efece7;color:#141414;font:16px/1.7 -apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:14px 12px 28px}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px}
+.sub{color:#5d5a55;margin:0 0 14px;font-size:14px}
+.card{background:#fff;border:1px solid #e2ded7;border-radius:14px;padding:12px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:0 0 8px;font-size:15px}
+textarea{width:100%;min-height:84px;font:16px/1.6 inherit;padding:12px;border:1px solid #cfc9c0;border-radius:12px;background:#fbfaf8;color:#141414;resize:vertical}
+textarea:focus,input:focus{outline:2px solid #1f6f5c;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;margin:8px -4px 0}
+.row>*{margin:4px}
+button{font:16px/1 inherit;padding:13px 18px;border-radius:12px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;min-height:46px;cursor:pointer}
+button.ghost{background:#fff;color:#1f6f5c}
+button:disabled{opacity:.55}
+button.small{padding:9px 12px;min-height:38px;font-size:14px}
+.hint{color:#6d6a64;font-size:13px;margin:8px 0 0}
+.err-msg{color:#8a1f1f;font-size:14px;margin:8px 0 0;display:none}
+.attachbar{display:flex;flex-wrap:wrap;margin:8px -4px 0}
+.attachbar button{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;margin:4px -4px 0}
+.chip{display:flex;align-items:center;background:#fff;border:1px solid #cfc9c0;border-radius:10px;padding:5px 8px;margin:4px;font-size:13px;color:#3a3733}
+.chip img{width:36px;height:36px;object-fit:cover;border-radius:6px;margin-left:8px}
+.chip .x{border:0;background:transparent;color:#8a1f1f;font-size:14px;padding:4px 6px;min-height:28px;cursor:pointer}
+.msg.me .bubble img.thumb{max-width:180px;max-height:180px;border-radius:8px;display:block;margin-top:6px}
+button.rec{background:#8a1f1f;border-color:#8a1f1f;color:#fff}
+
+
+/* chat */
+.chat{background:#efece7;padding:4px 0 8px}
+.msg{display:flex;margin:0 0 12px;align-items:flex-start}
+.msg .av{width:32px;height:32px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;text-align:center;line-height:32px;flex:0 0 auto;margin-left:8px}
+.msg .col{max-width:82%}
+.msg .who{font-size:12px;color:#6d6a64;margin:0 4px 3px}
+.msg .who b{color:#3a3733;font-weight:700}
+.bubble{background:#fff;border:1px solid #e2ded7;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:15px;line-height:1.7;word-wrap:break-word}
+.bubble p{margin:0 0 8px}
+.bubble p:last-child{margin:0}
+.bubble ul{margin:6px 18px 8px 0;padding:0}
+.bubble li{margin:3px 0}
+.bubble hr{border:0;border-top:1px solid #e6e1d9;margin:12px 0}
+.bubble code{background:#efece6;padding:1px 4px;border-radius:4px;font-size:13px}
+.bubble .md-h{font-weight:700;font-size:15px;margin:10px 0 4px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .col{max-width:82%}
+.msg.me .av{background:#4a463f;margin-left:0;margin-right:8px}
+.msg.me .who{text-align:left}
+.msg.me .bubble{background:#dff3e6;border-color:#c6e6d2;border-radius:14px 14px 4px 14px}
+.msg.final .bubble{border:2px solid #1f6f5c;background:#fff}
+.msg.final .who b{color:#1f6f5c}
+.step{font-size:11px;color:#8b8780;margin-right:6px}
+.typing .bubble{padding:12px}
+.typing .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a9a49c;margin-left:4px;animation:bl 1s infinite}
+.typing .dot:nth-child(2){animation-delay:.2s}
+.typing .dot:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.copybar{margin:10px 0 0}
+.srcs{margin-top:10px;border-top:1px solid #eee9e2;padding-top:7px}
+.srch{font-size:12px;color:#6d6a64;margin:0 0 4px}
+.srcs a{display:block;font-size:13px;line-height:1.5;color:#1f6f5c;word-break:break-all;margin:2px 0}
+pre.code{direction:ltr;text-align:left;background:#f4f2ee;border:1px solid #e2ded7;border-radius:8px;padding:10px;margin:8px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;font-family:Menlo,Consolas,"Courier New",monospace;font-size:13px;line-height:1.5;white-space:pre}
+pre.code code{background:none;padding:0;font-size:13px;white-space:pre;border-radius:0}
+.note{color:#6d6a64;font-size:13px;line-height:1.6;margin:14px 0 0}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:#4a463f}
+input[type=text]{width:100%;font:14px/1.4 inherit;padding:10px;border:1px solid #cfc9c0;border-radius:8px;background:#fbfaf8}
+.roster{margin:16px 0 0;font-size:14px}
+.role{display:flex;padding:8px 0;border-top:1px solid #e2ded7}
+.role b{flex:0 0 auto;margin-left:8px}
+.role span{color:#5d5a55}
+a{color:#1f6f5c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="brand">ورشة المساعدين</h1>
+  <p class="sub">محتوى، صور، فيديو، وأفكار — كتب طلبك، والفريق كيتناقش معاك، وكيسد المدير بالنتيجة النهائية.</p>
+
+  <div class="card">
+    <label for="req">شنو بغيتي نصنعو؟</label>
+    <textarea id="req" dir="rtl" placeholder="مثال: بغيت 3 أفكار فيديوهات قصيرة بالدارجة، مع هوك لكل فيديو."></textarea>
+    <div class="row">
+      <button id="run" type="button">صيفط</button>
+      <button id="stop" type="button" class="ghost" style="display:none">وقف</button>
+    </div>
+    <div class="attachbar">
+      <button type="button" id="imgbtn" class="small ghost">📷 صورة</button>
+      <button type="button" id="filebtn" class="small ghost">📄 ملف نصي</button>
+      <button type="button" id="voice" class="small ghost">🎤</button>
+      <input type="file" id="imgfile" accept="image/*" style="display:none">
+      <input type="file" id="docfile" accept=".txt,.md,.csv,.json,.log,text/plain" style="display:none">
+    </div>
+    <div id="chips" class="chips"></div>
+    <p class="hint" id="voicenote" style="display:none">التسجيل الصوتي ما كيخدمش فهاد الهاتف (iOS 12 قديم، ماعندوش MediaRecorder). كتب رسالتك عادي، ولا سجّل من تليفون آخر.</p>
+    <p class="hint" id="hint">كتب رسالة (ولا صورة، ولا ملف نصي) وكل الفريق كيجاوب (5 مراحل). ومن بعد تقدر تكمل تحاور: كتب رسالة أخرى، ولا سمّي شي واحد («Muse، ...»، «opencode، ...») وهو كيجاوبك بوحدو.</p>
+    <p class="err-msg" id="err"></p>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <p class="note">اللي كتكتبو كيتصيفط للمزود اللي كيخدم الخدمة (Groq أولاً، وGemini كخط تاني)، وملّي كيخدم الباحث كيتصيفط حتى للبحث فجوجل. كلشي هنا مسودة: الموقع ما كينشر والو بوحدو، النشر كيبقى بيدك.</p>
+  <p class="note">الخدمة كتخدم على Groq (موديل مجاني) كمزود أول، وGemini المجاني كخط تاني إلا تعمر الأول. كل الأدوار كيشغّلها نفس الموديل. Muse وopencode كيبانو هنا كأدوار فالفريق، ماشي كيتصلو بحسابك ولا كيصدرو فيديو ولا كيخدمو الكود بوحدهم.</p>
+
+  <details class="roster card" id="rosterbox">
+    <summary>الفريق</summary>
+    <div class="role"><b>Instinct — المدير</b><span>كيحل الخدمة، كيخطط، كيوزع، وكيسد النتيجة النهائية.</span></div>
+    <div class="role"><b>الباحث</b><span>كيجيب الحقائق والمعلومات اللي كتحتاجها المهمة.</span></div>
+    <div class="role"><b>الكاتب</b><span>كيكتب النص الكامل، ماشي غير عناوين.</span></div>
+    <div class="role"><b>Muse — الوسائط</b><span>كيوصف الشكل والصور ولقطات الفيديو، وكيعطي برومبتات جاهزة.</span></div>
+    <div class="role"><b>opencode — المطوّر</b><span>كيكتب الكود، ولا كيقول بصراحة ما كاينش كود فهاد الطلب.</span></div>
+    <div class="role"><b>المدقق</b><span>كيقرا كولشي، كيشير للخطأ، وكيرجع الملاحظة لصاحبها.</span></div>
+  </details>
+
+  <details class="card" id="settings">
+    <summary>الإعدادات (المفتاح)</summary>
+    <p class="hint">الموقع كيخدم بالخادم ديالنا بلا مفتاح. إلا حبست الخدمة، تقدر تحط مفتاحك الخاص ديال Google AI Studio من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>، وكيتسجل غير فهاد الجهاز.</p>
+    <div style="margin-top:8px"><input type="text" id="key" placeholder="حط المفتاح هنا (اختياري)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="row"><button class="small ghost" id="savekey" type="button">سجّل المفتاح</button><button class="small ghost" id="clearkey" type="button">امسح المفتاح</button></div>
+    <p class="hint" id="keystate"></p>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var BRAND = "ورشة المساعدين";
+  var KEY_STORE = "cs_key_v1";
+  var PROXY = "https://company-proxy.onrender.com";
+  var API = "https://generativelanguage.googleapis.com/v1beta/models/";
+  var MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite-preview", "gemini-flash-latest"];
+  var modelIdx = 0;
+  var PER_TRY_MS = 18000;
+  var FIRST_TRY_MS = 70000;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var history = [];
+  var pending = { image: null, fileText: "", fileName: "" };
+  var queue = [];
+  var busy = false;
+  var stopped = false;
+
+  var LANG_RULE = "قاعدة صارمة ما تتخالفش: كتب الجواب كامل بالدارجة المغربية من أول كلمة حتى آخر كلمة، بحال هاد المثال: «ها الفكرة، غادي نبداو بلقطة قريبة، ومن بعد نوسعو الشاشة». ممنوع الإنجليزية، ممنوع الفرنسية، وممنوع الفصحى (ماشي «سأقدم لكم» ولا «بناءً على»). كتب: «غادي»، «كنديرو»، «بغيتي»، «ها»، «دابا»، «واخا». أسماء الأدوات والتقنيات (Muse، opencode، TikTok، CapCut) كتبهم كيما هوما. أول كلمة خاصها تكون دارجة.";
+
+  function getKey() {
+    try {
+      var k = window.localStorage.getItem(KEY_STORE);
+      if (k && k.length > 10) return k;
+    } catch (e) {}
+    return "";
+  }
+
+  function setKeyState() {
+    var el = $("keystate");
+    if (!el) return;
+    el.textContent = getKey() ? "كيخدم بالمفتاح اللي حطيتي." : "كيخدم بالخادم ديالنا (بلا مفتاح).";
+  }
+
+  var ROLES = {
+    plan: {
+      id: "plan", name: "Instinct — المدير", color: "#1f6f5c", av: "I",
+      sys: "أنت المدير فشركة مساعدين مغربية، وكتكتب رسالة فگروب الفريق. كتقرا رسالة المستخدم، وكتعيط لكل واحد بالسمية: الباحث، الكاتب، Muse، opencode، المدقق، وكتقول لكل واحد شنو غادي يدير بالضبط. بالدارجة المغربية، بلا تحية وبلا مقدمات، 6 أسطر كحد أقصى."
+    },
+    research: {
+      id: "research", name: "الباحث", color: "#2b6cb0", av: "ب",
+      sys: "أنت الباحث فالفريق. كتكتب رسالة فگروب الفريق كتجاوب فيها المدير، وكتخاطب الكاتب بالسمية فاش كتعطيه الحقائق. عندك بحث فجوجل: كتقلب على المعلومة وكتكتب غير اللي تأكدت منه من المصادر اللي فتحت. ما تخترعش روابط ولا مصادر. إلا ما لقيتيش، قولها بصراحة. بالدارجة، نقاط قصيرة."
+    },
+    write: {
+      id: "write", name: "الكاتب", color: "#7b4fa8", av: "ك",
+      sys: "أنت الكاتب فالفريق. كتكتب رسالة فگروب الفريق فيها النص الكامل اللي غادي يتسلم، بالدارجة المغربية، طبيعي وخفيف. كتب النص كامل ماشي غير عناوين، وبلا تعليق على العملية."
+    },
+    muse: {
+      id: "muse", name: "Muse — الوسائط", color: "#b5561f", av: "M",
+      sys: "أنت Muse، مسؤول الوسائط فالفريق. كتكتب رسالة فگروب الفريق كتخاطب فيها الكاتب بالسمية، وكتوصف الشكل البصري: الألوان، اللقطات، الصور، وبرومبتات جاهزة للفيديو ولا الصورة. بالدارجة، تنظيم واضح."
+    },
+    code: {
+      id: "code", name: "opencode — المطوّر", color: "#2f7d3a", av: "o",
+      sys: "أنت opencode، المطوّر فالفريق. كتكتب رسالة فگروب الفريق. إلا كان فالطلب شي حاجة تقنية، كتب الكود ولا الخطوات التقنية كاملة. إلا ما كانش كود، كتب غير: ما كاينش كود فهاد الطلب. بالدارجة، بلا كلام زايد."
+    },
+    check: {
+      id: "check", name: "المدقق", color: "#8a1f1f", av: "د",
+      sys: "أنت المدقق فالفريق. كتكتب رسالة فگروب الفريق، وكتخاطب صاحب كل ملاحظة بالسمية (الكاتب، Muse، opencode). كتشير للأخطاء: معلومة غالطة، دارجة مكسورة، تناقض، ولا حاجة ناقصة. إلا كان كولشي مزيان، قولها فجملة وحدة."
+    },
+    final: {
+      id: "final", name: "Instinct — المدير", color: "#1f6f5c", av: "I",
+      sys: "أنت المدير. كتكتب الرسالة الأخيرة للمستخدم فهاد الگروب: النتيجة النهائية وحدها، نص جاهز، كامل، نقي، بلا تعليق على العملية وبلا تحية. بالدارجة المغربية."
+    }
+  };
+
+  function trim(s, n) {
+    s = s ? String(s) : "";
+    return s.length > n ? s.slice(0, n) + "…" : s;
+  }
+
+  function transcript(limit) {
+    var parts = [], start = Math.max(0, history.length - limit), i, h;
+    for (i = start; i < history.length; i++) {
+      h = history[i];
+      parts.push((h.who === "me" ? "المستخدم" : h.name) + ": " + trim(h.text, 420));
+    }
+    return parts.join("\n");
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function inline(s) {
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+    return s;
+  }
+
+  function mdToHtml(src) {
+    var lines = esc(src).split("\n");
+    var out = [], inList = false, i, t, m, inCode = false, codeBuf = [];
+    function closeList() { if (inList) { out.push("</ul>"); inList = false; } }
+    function closeCode() {
+      if (!inCode) return;
+      out.push('<pre class="code" dir="ltr"><code>' + codeBuf.join("\n") + "</code></pre>");
+      codeBuf = [];
+      inCode = false;
+    }
+    for (i = 0; i < lines.length; i++) {
+      t = lines[i].replace(/^\s+|\s+$/g, "");
+      if (/^```/.test(t)) { if (inCode) closeCode(); else { closeList(); inCode = true; } continue; }
+      if (inCode) { codeBuf.push(lines[i]); continue; }
+      if (/^-{3,}$/.test(t) || /^\*{3,}$/.test(t)) { closeList(); out.push("<hr>"); continue; }
+      m = /^#{1,6}\s*(.+)$/.exec(t);
+      if (m) { closeList(); out.push('<div class="md-h">' + inline(m[1]) + "</div>"); continue; }
+      m = /^[*\-•]\s+(.+)$/.exec(t);
+      if (m) { if (!inList) { out.push("<ul>"); inList = true; } out.push("<li>" + inline(m[1]) + "</li>"); continue; }
+      closeList();
+      if (t) out.push("<p>" + inline(t) + "</p>");
+    }
+    closeCode();
+    closeList();
+    return out.join("");
+  }
+
+  function mdToPlain(src) {
+    return String(src)
+      .replace(/^\s*#{1,6}\s*/gm, "")
+      .replace(/^\s*-{3,}\s*$/gm, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/^\s*[*\-]\s+/gm, "• ")
+      .replace(/\n{3,}/g, "\n\n")
+      .replace(/^\s+|\s+$/g, "");
+  }
+
+  function clock() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function askText(roleId, req, prev, ctx, hasImage) {
+    var head = ctx ? "المحادثة حتى دابا:\n" + ctx + "\n\n" : "";
+    var imgNote = hasImage ? "\n\n(المستخدم صيفط صورة مرفقة فهاد الرسالة.)" : "";
+    if (roleId === "plan") {
+      if (hasImage) {
+        return head + "رسالة المستخدم الجديدة: " + req + imgNote +
+          "\n\nشوف الصورة ووصفها بالتفصيل فجوابك: شنو فيها، النص المكتوب فيها إلا كان، الألوان، وأي تفاصيل مهمة. ومن بعد وزّع المهام على الفريق.";
+      }
+      return head + "رسالة المستخدم الجديدة: " + req + "\n\nكتب رسالتك للفريق: شكون كيدير شنو، وشنو غادي تكون النتيجة.";
+    }
+    if (roleId === "research") {
+      return head + "توجيه المدير:\n" + (prev.plan || "") + "\n\nطلب المستخدم: " + req + "\n\nكتب رسالتك للفريق بالحقائق اللي خاصنا.";
+    }
+    if (roleId === "write") {
+      return head + "طلب المستخدم: " + req + "\n\nحقائق الباحث:\n" + (prev.research || "ما كاينش") + "\n\nكتب النص الكامل فرسالة للفريق.";
+    }
+    if (roleId === "muse") {
+      return head + "طلب المستخدم: " + req + "\n\nنص الكاتب:\n" + (prev.write || "") + "\n\nكتب رسالتك للفريق بالشكل البصري والبرومبتات.";
+    }
+    if (roleId === "code") {
+      return head + "طلب المستخدم: " + req + "\n\nنص الكاتب:\n" + (prev.write || "") + "\n\nكتب رسالتك: واش خاص كود؟ إلا إيه، كتبو.";
+    }
+    if (roleId === "check") {
+      return head + "طلب المستخدم: " + req + "\n\nنص الكاتب:\n" + (prev.write || "") + "\n\nرسالة opencode:\n" + (prev.code || "ما كاينش") + "\n\nكتب ملاحظاتك للفريق.";
+    }
+    return head + "طلب المستخدم: " + req + "\n\nنص الكاتب:\n" + (prev.write || "") + "\n\nملاحظات المدقق:\n" + (prev.check || "") + "\n\nكتب الرسالة الأخيرة: النتيجة النهائية كاملة وجاهزة.";
+  }
+
+  function directText(roleId, req, ctx) {
+    return (ctx ? "المحادثة حتى دابا:\n" + ctx + "\n\n" : "") +
+      "المستخدم كيخاطبك أنت بالسمية فهاد الگروب:\n" + req +
+      "\n\nجاوب عليه أنت، بلا ما تعيّط لشي واحد آخر. بالدارجة، مباشر.";
+  }
+
+  function pickSpecialist(text) {
+    var t = String(text).toLowerCase();
+    if (/كود|برمج|موقع|تطبيق|html|css|javascript|api|باغ|bug/.test(t)) return "code";
+    if (/صورة|صور|فيديو|تصميم|لقطة|مونتاج|برومبت|بوستر/.test(t)) return "muse";
+    if (/بحث|معلومة|معلومات|مصدر|رقم|احصا|إحصا|حقيقة/.test(t)) return "research";
+    return "write";
+  }
+
+  function postTo(url, headers, body, timeoutMs, onDone, onFail) {
+    var xhr = new XMLHttpRequest();
+    var done = false;
+    function finish(err, res, status) {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      try { xhr.abort(); } catch (e) {}
+      if (err) onFail(err); else onDone(res, status);
+    }
+    var timer = window.setTimeout(function () { finish({ kind: "timeout" }); }, timeoutMs);
+    try {
+      xhr.open("POST", url, true);
+      for (var h in headers) if (headers.hasOwnProperty(h)) xhr.setRequestHeader(h, headers[h]);
+    } catch (e) { finish({ kind: "network" }); return; }
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) finish(null, xhr.responseText, xhr.status);
+      else finish({ kind: "http", status: xhr.status, body: xhr.responseText });
+    };
+    xhr.onerror = function () { finish({ kind: "network" }); };
+    try { xhr.send(JSON.stringify(body)); } catch (e) { finish({ kind: "network" }); }
+  }
+
+  function extract(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return { err: "رد غير مفهوم." }; }
+    if (data.error) {
+      if (typeof data.error === "string") return { err: data.error, fatal: true };
+      return { err: data.error.message || "خطأ", code: data.error.code };
+    }
+    if (data.promptFeedback && data.promptFeedback.blockReason) return { err: "المحرك رفض الطلب." };
+    var cands = data.candidates || [];
+    if (!cands.length) return { err: "ما كاينش جواب." };
+    var parts = (cands[0].content && cands[0].content.parts) || [];
+    var out = "";
+    for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i].text) out += parts[i].text;
+    out = out.replace(/^[\s\S]*?<\/think>/i, "").replace(/^[\s\S]*?<\/thinking>/i, "");
+    out = out.replace(/^\s+|\s+$/g, "");
+    var sources = [];
+    var gm = cands[0].groundingMetadata || {};
+    var chunks = gm.groundingChunks || [];
+    for (var j = 0; j < chunks.length; j++) {
+      var w = chunks[j].web || {};
+      if (w.uri && w.uri.indexOf("http") === 0) sources.push({ title: w.title || w.uri, uri: w.uri });
+    }
+    if (!out) return { err: "الجواب خاوي." };
+    return { text: out, sources: sources };
+  }
+
+  function callModel(sys, user, opts, onDone, onFail) {
+    sys = LANG_RULE + "\n\n" + sys;
+    var key = getKey();
+    var round = 0;
+    var first = !!opts.first;
+    var note = opts.note || function () {};
+
+    function runRound() {
+      var attempt = 0;
+
+      function tryNext() {
+        if (stopped) { onFail({ kind: "stop" }); return; }
+        if (attempt >= MODELS.length) {
+          if (round < 1) {
+            round++;
+            note("المحرك مزحوم، كنينتظرو…");
+            window.setTimeout(runRound, 15000);
+            return;
+          }
+          onFail({ kind: "all" });
+          return;
+        }
+        var mi = (modelIdx + attempt) % MODELS.length;
+        var model = MODELS[mi];
+        attempt++;
+        var body = {
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [{ role: "user", parts: [{ text: user }] }],
+          generationConfig: { temperature: 0.8, maxOutputTokens: 900, thinkingConfig: { thinkingBudget: 0 } }
+        };
+        if (opts.search) body.tools = [{ google_search: {} }];
+        if (opts.image && attempt === 1 && round === 0) body.image = opts.image;
+        var url, headers;
+        if (key) {
+          url = API + model + ":generateContent";
+          headers = { "Content-Type": "application/json", "x-goog-api-key": key };
+        } else {
+          url = PROXY + "/gen?model=" + encodeURIComponent(model);
+          headers = { "Content-Type": "application/json" };
+        }
+        var ms = (first && round === 0 && attempt === 1) ? FIRST_TRY_MS : PER_TRY_MS;
+        postTo(url, headers, body, ms, function (raw) {
+          var r = extract(raw);
+          if (r.fatal) { onFail({ kind: "fatal", msg: r.err }); return; }
+          if (r.err) { tryNext(); return; }
+          modelIdx = mi;
+          onDone(r.text, r.sources || [], model);
+        }, function () { tryNext(); });
+      }
+
+      tryNext();
+    }
+
+    runRound();
+  }
+
+  function scrollDown() {
+    window.setTimeout(function () {
+      try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {}
+    }, 40);
+  }
+
+  function addUser(text, isPending, img) {
+    var div = document.createElement("div");
+    div.className = "msg me";
+    var thumb = img ? '<img class="thumb" src="' + img + '" alt="صورة">' : "";
+    div.innerHTML = '<div class="av">أنا</div><div class="col"><div class="who">' + clock() +
+      (isPending ? ' · <span class="step">فالانتظار</span>' : "") +
+      '</div><div class="bubble">' + esc(text) + thumb + '</div></div>';
+    $("chat").appendChild(div);
+    scrollDown();
+  }
+
+  function addTyping(role, label) {
+    removeTyping();
+    var div = document.createElement("div");
+    div.className = "msg typing";
+    div.id = "typing";
+    div.innerHTML = '<div class="av" style="background:' + role.color + '">' + esc(role.av) + '</div>' +
+      '<div class="col"><div class="who"><b>' + esc(role.name) + '</b> <span class="step">' + esc(label || "") + '</span></div>' +
+      '<div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>';
+    $("chat").appendChild(div);
+    scrollDown();
+  }
+
+  function setTypingNote(text) {
+    var t = $("typing");
+    if (!t) return;
+    var s = t.getElementsByClassName("step")[0];
+    if (s) s.textContent = text;
+  }
+
+  function removeTyping() {
+    var t = $("typing");
+    if (t && t.parentNode) t.parentNode.removeChild(t);
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "absolute";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done();
+    else { try { window.prompt("انسخ النتيجة من هنا:", text); } catch (e2) {} }
+  }
+
+  function addMsg(role, text, label, withCopy, sources) {
+    var div = document.createElement("div");
+    div.className = "msg" + (withCopy ? " final" : "");
+    var extra = "";
+    if (sources && sources.length) {
+      extra += '<div class="srcs"><div class="srch">المصادر اللي ترجعو من البحث:</div>';
+      for (var k = 0; k < sources.length && k < 6; k++) {
+        extra += '<a href="' + esc(sources[k].uri) + '" target="_blank" rel="noopener">' + esc(trim(sources[k].title, 60)) + "</a>";
+      }
+      extra += "</div>";
+    }
+    if (withCopy) extra += '<div class="copybar"><button type="button" class="small ghost copy">انسخ النتيجة</button></div>';
+    div.innerHTML = '<div class="av" style="background:' + role.color + '">' + esc(role.av) + '</div>' +
+      '<div class="col"><div class="who"><b>' + esc(role.name) + '</b> <span class="step">' + esc(label || "") + ' · ' + clock() +
+      '</span></div><div class="bubble">' + mdToHtml(text) + extra + '</div></div>';
+    $("chat").appendChild(div);
+    if (withCopy) {
+      var clean = mdToPlain(text);
+      var btn = div.getElementsByClassName("copy")[0];
+      if (btn) btn.onclick = function () {
+        var b = this;
+        var done = function () { b.textContent = "تنسخ ✓"; window.setTimeout(function () { b.textContent = "انسخ النتيجة"; }, 2000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(clean).then(done, function () { legacyCopy(clean, done); });
+        } else legacyCopy(clean, done);
+      };
+    }
+    history.push({ who: "team", name: role.name, text: text });
+    scrollDown();
+  }
+
+  function addErr(role, text) {
+    var div = document.createElement("div");
+    div.className = "msg";
+    div.innerHTML = '<div class="av" style="background:#8a1f1f">!</div><div class="col"><div class="who"><b>' + esc(role.name) +
+      '</b></div><div class="bubble" style="color:#8a1f1f">' + esc(text) + '</div></div>';
+    $("chat").appendChild(div);
+    scrollDown();
+  }
+
+  function showErr(msg) {
+    var e = $("err");
+    e.textContent = msg || "";
+    e.style.display = msg ? "block" : "none";
+  }
+
+  function setBusy(v) {
+    busy = v;
+    $("run").textContent = v ? "صيفط (غادي يتسنى)" : "صيفط";
+    $("stop").style.display = v ? "inline-block" : "none";
+  }
+
+  function runSeq(ids, req, label, done, opts) {
+    opts = opts || {};
+    var prev = {};
+    var i = 0;
+    function next() {
+      if (stopped || i >= ids.length) { removeTyping(); done(); return; }
+      var role = ROLES[ids[i]];
+      var isLast = (i === ids.length - 1);
+      var ctx = transcript(8);
+      addTyping(role, label + " · " + (i + 1) + "/" + ids.length);
+      var step = i + 1;
+      callModel(role.sys, askText(role.id, req, prev, ctx, !!(opts.image && i === 0)), {
+        first: i === 0,
+        image: i === 0 ? opts.image : null,
+        search: role.id === "research",
+        note: function (m) { setTypingNote(m + " " + step + "/" + ids.length); }
+      }, function (text, sources) {
+        removeTyping();
+        prev[role.id] = text;
+        addMsg(role, text, label + " " + step + "/" + ids.length, isLast, sources);
+        i++;
+        window.setTimeout(next, 900);
+      }, function (err) {
+        removeTyping();
+        if (err.kind === "fatal") addErr(role, "الموقع وصل للحد ديالو فهاد الساعة. تسنى شوية وعاود، ولا حط مفتاحك فالإعدادات.");
+        else if (err.kind !== "stop") addErr(role, "ما قدرتش نجاوب دابا. الموديلات المجانية مزحومة، تسنى شوية وعاود.");
+        done();
+      });
+    }
+    next();
+  }
+
+  function runDirect(roleId, req, done) {
+    var role = ROLES[roleId];
+    addTyping(role, "جواب مباشر");
+    callModel(role.sys, directText(roleId, req, transcript(8)), { first: false, search: roleId === "research", note: setTypingNote }, function (text, sources) {
+      removeTyping();
+      addMsg(role, text, "جواب مباشر", true, sources);
+      done();
+    }, function (err) {
+      removeTyping();
+      if (err.kind === "fatal") addErr(role, "الموقع وصل للحد ديالو فهاد الساعة. تسنى شوية وعاود، ولا حط مفتاحك فالإعدادات.");
+      else if (err.kind !== "stop") addErr(role, "ما قدرتش نجاوب دابا. الموديلات المجانية مزحومة، تسنى شوية وعاود.");
+      done();
+    });
+  }
+
+  function findAddressee(text) {
+    var t = String(text).toLowerCase();
+    var map = [["opencode", "code"], ["muse", "muse"], ["الباحث", "research"], ["الكاتب", "write"], ["المدقق", "check"], ["المدير", "plan"], ["instinct", "plan"]];
+    for (var i = 0; i < map.length; i++) {
+      var key = map[i][0];
+      var at = t.indexOf(key);
+      if (at > -1 && at < 18) {
+        var rest = text.slice(at + key.length).replace(/^[\s:،,.\-]+/, "");
+        return { role: map[i][1], text: rest || text };
+      }
+    }
+    return null;
+  }
+
+  function pump() {
+    if (busy || stopped) return;
+    if (!queue.length) { setBusy(false); return; }
+    var msg = queue.shift();
+    setBusy(true);
+    if (!msg.shown) addUser(msg.display || msg.text, false, msg.image);
+    history.push({ who: "me", text: msg.display || msg.text });
+
+    var direct = findAddressee(msg.text);
+    var finish = function () {
+      setBusy(false);
+      window.setTimeout(pump, 400);
+    };
+    if (direct) runDirect(direct.role, direct.text, finish);
+    else if (history.length <= 2) runSeq(["plan", "research", "write", "check", "final"], msg.text, "دورة", finish, { image: msg.image });
+    else runSeq(["plan", pickSpecialist(msg.text), "check", "final"], msg.text, "دورة", finish, { image: msg.image });
+  }
+
+  function send() {
+    var el = $("req");
+    var text = el.value.replace(/^\s+|\s+$/g, "");
+    showErr("");
+    if (text.length < 2) { showErr("كتب رسالة الأول."); return; }
+    var img = pending.image;
+    var fileText = pending.fileText;
+    var fileName = pending.fileName;
+    var full = text;
+    if (fileText) full = text + "\n\n[ملف مرفق: " + fileName + "]\n" + trim(fileText, 6000);
+    el.value = "";
+    clearAttach();
+    queue.push({ text: full, shown: busy, image: img, display: text });
+    if (busy) addUser(text, true, img);
+    pump();
+  }
+
+
+  function renderChips() {
+    var box = $("chips");
+    if (!box) return;
+    box.innerHTML = "";
+    if (pending.image) {
+      var c = document.createElement("div");
+      c.className = "chip";
+      c.innerHTML = '<img src="' + pending.image + '" alt="صورة">';
+      var t = document.createElement("span");
+      t.textContent = "صورة مرفقة";
+      c.appendChild(t);
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "x"; x.textContent = "✕";
+      x.onclick = function () { pending.image = null; renderChips(); };
+      c.appendChild(x);
+      box.appendChild(c);
+    }
+    if (pending.fileText) {
+      var c2 = document.createElement("div");
+      c2.className = "chip";
+      var t2 = document.createElement("span");
+      t2.textContent = pending.fileName + " (" + Math.round(pending.fileText.length / 100) / 10 + "k حرف)";
+      c2.appendChild(t2);
+      var x2 = document.createElement("button");
+      x2.type = "button"; x2.className = "x"; x2.textContent = "✕";
+      x2.onclick = function () { pending.fileText = ""; pending.fileName = ""; renderChips(); };
+      c2.appendChild(x2);
+      box.appendChild(c2);
+    }
+  }
+
+  function clearAttach() {
+    pending.image = null;
+    pending.fileText = "";
+    pending.fileName = "";
+    renderChips();
+  }
+
+  function handleImage(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 900, w = im.width, h = im.height;
+        if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        try {
+          var cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(im, 0, 0, w, h);
+          pending.image = cv.toDataURL("image/jpeg", 0.7);
+        } catch (e) { pending.image = reader.result; }
+        renderChips();
+      };
+      im.onerror = function () { showErr("ما قدرتش نقرا هاد الصورة."); };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    if (file.size > 150000) { showErr("الملف كبير بزاف. الحد 150 كيلوبايت. الأنواع: txt, md, csv, json, log."); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      pending.fileText = String(reader.result || "").slice(0, 20000);
+      pending.fileName = file.name;
+      renderChips();
+    };
+    reader.onerror = function () { showErr("ما قدرتش نقرا هاد الملف."); };
+    reader.readAsText(file);
+  }
+
+  var rec = null, recChunks = [], recording = false;
+
+  function voiceOk() {
+    return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  function stopRec() {
+    if (rec && recording) { try { rec.stop(); } catch (e) {} }
+    recording = false;
+    $("voice").textContent = "🎤";
+    $("voice").className = "";
+  }
+
+  function startRec() {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      recChunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+      rec.onstop = function () {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        var blob = new Blob(recChunks, { type: rec.mimeType || "audio/webm" });
+        transcribe(blob);
+      };
+      rec.start();
+      recording = true;
+      $("voice").textContent = "⏹";
+      $("voice").className = "rec";
+    }, function () {
+      showErr("ما عطاش الإذن ديال الميكرو. خرج من المتصفح وعاود.");
+    });
+  }
+
+  function transcribe(blob) {
+    if (blob.size > 6 * 1024 * 1024) { showErr("التسجيل طويل بزاف. قصرو شوية."); return; }
+    showErr("");
+    $("voice").textContent = "…";
+    var fr = new FileReader();
+    fr.onload = function () {
+      var data = String(fr.result).split(",")[1];
+      postTo(PROXY + "/transcribe", { "Content-Type": "application/json" }, { audio: data, mime: blob.type || "audio/webm" }, 60000, function (raw) {
+        $("voice").textContent = "🎤";
+        var j;
+        try { j = JSON.parse(raw); } catch (e) { showErr("ما قدرتش نسمع التسجيل."); return; }
+        if (!j.text) { showErr("ما سمعتش شي كلام فالتسجيل."); return; }
+        $("req").value = j.text;
+        send();
+      }, function () {
+        $("voice").textContent = "🎤";
+        showErr("ما قدرتش نحول الصوت لنص دابا.");
+      });
+    };
+    fr.readAsDataURL(blob);
+  }
+
+  $("voice").onclick = function () {
+    if (!voiceOk()) return;
+    if (recording) stopRec(); else startRec();
+  };
+  $("imgbtn").onclick = function () { $("imgfile").click(); };
+  $("filebtn").onclick = function () { $("docfile").click(); };
+  $("imgfile").onchange = function () { handleImage(this.files && this.files[0]); this.value = ""; };
+  $("docfile").onchange = function () { handleFile(this.files && this.files[0]); this.value = ""; };
+
+  if (!voiceOk()) {
+    var v = $("voice");
+    if (v) { v.style.display = "none"; }
+    var n = $("voicenote");
+    if (n) { n.style.display = "block"; }
+  }
+
+  $("run").onclick = send;
+  $("stop").onclick = function () {
+    stopped = true;
+    queue.length = 0;
+    removeTyping();
+    setBusy(false);
+    window.setTimeout(function () { stopped = false; }, 300);
+  };
+  $("req").onkeydown = function (e) {
+    var ev = e || window.event;
+    if (ev && ev.keyCode === 13 && (ev.ctrlKey || ev.metaKey)) { send(); return false; }
+  };
+  $("req").onfocus = function () {
+    try {
+      var x = new XMLHttpRequest();
+      x.open("GET", PROXY + "/", true);
+      x.send(null);
+    } catch (e) {}
+  };
+  $("savekey").onclick = function () {
+    var v = $("key").value.replace(/^\s+|\s+$/g, "");
+    if (v.length < 10) { $("keystate").textContent = "المفتاح قصير بزاف."; return; }
+    try { window.localStorage.setItem(KEY_STORE, v); $("keystate").textContent = "تسجل المفتاح."; } catch (e) {
+      $("keystate").textContent = "المتصفح منع التسجيل.";
+    }
+    setKeyState();
+  };
+  $("clearkey").onclick = function () {
+    try { window.localStorage.removeItem(KEY_STORE); } catch (e) {}
+    $("key").value = "";
+    setKeyState();
+  };
+  setKeyState();
+  $("run").textContent = "صيفط";
+  var brandEl = $("brand");
+  if (brandEl) brandEl.textContent = BRAND;
+  try { document.title = BRAND; } catch (e) {}
+})();
+</script>
+</body>
+</html>
